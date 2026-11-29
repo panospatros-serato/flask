@@ -353,6 +353,194 @@ redirects to the ``index`` view.
         db.commit()
         return redirect(url_for('blog.index'))
 
+Page Views
+----------
+
+Flaskr records a page view for each successful HTML ``GET`` response,
+except for static files and the stats page itself. Create a stats
+blueprint that inserts a row after the request and shows aggregate
+counts to any logged-in user. The page shows sitewide totals only — not
+who visited which URL.
+
+.. code-block:: python
+    :caption: ``flaskr/stats.py``
+
+    from datetime import datetime
+
+    from flask import (
+        Blueprint, g, render_template, request
+    )
+
+    from flaskr.auth import login_required
+    from flaskr.db import get_db
+
+    bp = Blueprint('stats', __name__)
+
+    ENDPOINT_LABELS = {
+        'blog.index': 'Index',
+        'blog.create': 'New post',
+        'blog.update': 'Edit',
+        'auth.login': 'Log In',
+        'auth.register': 'Register',
+        'auth.logout': 'Log Out',
+        'hello': 'Hello',
+    }
+
+    @bp.after_app_request
+    def record_page_view(response):
+        if (
+            request.method != 'GET'
+            or response.status_code != 200
+            or not response.mimetype
+            or not response.mimetype.startswith('text/html')
+            or request.endpoint is None
+            or request.endpoint == 'static'
+            or request.endpoint.startswith('static.')
+            or request.endpoint == 'stats.index'
+        ):
+            return response
+
+        user_id = None if g.user is None else g.user['id']
+        try:
+            db = get_db()
+            db.execute(
+                'INSERT INTO page_view (viewed, endpoint, path, user_id)'
+                ' VALUES (?, ?, ?, ?)',
+                (
+                    datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                    request.endpoint,
+                    request.path,
+                    user_id,
+                ),
+            )
+            db.commit()
+        except Exception:
+            # Recording must not turn a successful page into an error response.
+            pass
+        return response
+
+    @bp.route('/stats')
+    @login_required
+    def index():
+        db = get_db()
+        total = db.execute('SELECT COUNT(id) FROM page_view').fetchone()[0]
+        anonymous = db.execute(
+            'SELECT COUNT(id) FROM page_view WHERE user_id IS NULL'
+        ).fetchone()[0]
+        logged_in = db.execute(
+            'SELECT COUNT(id) FROM page_view WHERE user_id IS NOT NULL'
+        ).fetchone()[0]
+        by_endpoint = db.execute(
+            'SELECT endpoint, COUNT(id) AS views FROM page_view'
+            ' GROUP BY endpoint ORDER BY views DESC'
+        ).fetchall()
+        by_page = [
+            {
+                'label': ENDPOINT_LABELS.get(row['endpoint'], row['endpoint']),
+                'views': row['views'],
+                'share': (100.0 * row['views'] / total) if total else 0,
+            }
+            for row in by_endpoint
+        ]
+        by_day = db.execute(
+            'SELECT date(viewed) AS day, COUNT(id) AS views FROM page_view'
+            ' GROUP BY day ORDER BY day DESC'
+        ).fetchall()
+        return render_template(
+            'stats/index.html',
+            total=total,
+            anonymous=anonymous,
+            logged_in=logged_in,
+            by_page=by_page,
+            by_day=by_day,
+        )
+
+The recorder stores the local wall-clock time so "By day" matches the
+machine running the app. If recording fails (for example the database
+was never re-initialized after adding ``page_view``), the page still
+returns successfully.
+
+Import and register the blueprint in the factory:
+
+.. code-block:: python
+    :caption: ``flaskr/__init__.py``
+
+    def create_app():
+        app = ...
+        # existing code omitted
+
+        from . import stats
+        app.register_blueprint(stats.bp)
+
+        return app
+
+Add a ``Stats`` link to ``base.html`` for logged-in users, then create
+the stats template. Map endpoint names to readable labels and pass a
+``share`` percentage for the CSS bar under each page row:
+
+.. code-block:: html+jinja
+    :caption: ``flaskr/templates/stats/index.html``
+
+    {% extends 'base.html' %}
+
+    {% block header %}
+      <h1>{% block title %}Stats{% endblock %}</h1>
+    {% endblock %}
+
+    {% block content %}
+      <div class="stats">
+        <div class="stats-summary">
+          <div>
+            <div class="stats-value">{{ total }}</div>
+            <div class="stats-label">Total views</div>
+          </div>
+          <div>
+            <div class="stats-value">{{ anonymous }}</div>
+            <div class="stats-label">Anonymous</div>
+          </div>
+          <div>
+            <div class="stats-value">{{ logged_in }}</div>
+            <div class="stats-label">Logged in</div>
+          </div>
+        </div>
+
+        <h2>By page</h2>
+        <table class="stats-table">
+          <tbody>
+            {% for row in by_page %}
+              <tr>
+                <td>
+                  {{ row['label'] }}
+                  <div class="stats-bar" style="width: {{ row['share'] }}%"></div>
+                </td>
+                <td class="stats-count">{{ row['views'] }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="2" class="stats-empty">No views yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <h2>By day</h2>
+        <table class="stats-table">
+          <tbody>
+            {% for row in by_day %}
+              <tr>
+                <td>{{ row['day'] }}</td>
+                <td class="stats-count">{{ row['views'] }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="2" class="stats-empty">No views yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endblock %}
+
 Congratulations, you've now finished writing your application! Take some
 time to try out everything in the browser. However, there's still more
 to do before the project is complete.

@@ -1,6 +1,7 @@
 -- Initialize the database.
 -- Drop any existing data and create empty tables.
 
+DROP TABLE IF EXISTS page_view;
 DROP TABLE IF EXISTS user;
 DROP TABLE IF EXISTS post;
 
@@ -17,4 +18,13 @@ CREATE TABLE post (
   title TEXT NOT NULL,
   body TEXT NOT NULL,
   FOREIGN KEY (author_id) REFERENCES user (id)
+);
+
+CREATE TABLE page_view (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  viewed TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  endpoint TEXT NOT NULL,
+  path TEXT NOT NULL,
+  user_id INTEGER,
+  FOREIGN KEY (user_id) REFERENCES user (id)
 );

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Stats{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <div class="stats">
+    <div class="stats-summary">
+      <div>
+        <div class="stats-value">{{ total }}</div>
+        <div class="stats-label">Total views</div>
+      </div>
+      <div>
+        <div class="stats-value">{{ anonymous }}</div>
+        <div class="stats-label">Anonymous</div>
+      </div>
+      <div>
+        <div class="stats-value">{{ logged_in }}</div>
+        <div class="stats-label">Logged in</div>
+      </div>
+    </div>
+
+    <h2>By page</h2>
+    <table class="stats-table">
+      <tbody>
+        {% for row in by_page %}
+          <tr>
+            <td>
+              {{ row['label'] }}
+              <div class="stats-bar" style="width: {{ row['share'] }}%"></div>
+            </td>
+            <td class="stats-count">{{ row['views'] }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="2" class="stats-empty">No views yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>By day</h2>
+    <table class="stats-table">
+      <tbody>
+        {% for row in by_day %}
+          <tr>
+            <td>{{ row['day'] }}</td>
+            <td class="stats-count">{{ row['views'] }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="2" class="stats-empty">No views yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

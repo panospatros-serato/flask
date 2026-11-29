@@ -90,12 +90,14 @@ Create the Tables
 
 In SQLite, data is stored in *tables* and *columns*. These need to be
 created before you can store and retrieve data. Flaskr will store users
-in the ``user`` table, and posts in the ``post`` table. Create a file
-with the SQL commands needed to create empty tables:
+in the ``user`` table, posts in the ``post`` table, and page views in
+the ``page_view`` table. Create a file with the SQL commands needed to
+create empty tables:
 
 .. code-block:: sql
     :caption: ``flaskr/schema.sql``
 
+    DROP TABLE IF EXISTS page_view;
     DROP TABLE IF EXISTS user;
     DROP TABLE IF EXISTS post;
 
@@ -112,6 +114,15 @@ with the SQL commands needed to create empty tables:
       title TEXT NOT NULL,
       body TEXT NOT NULL,
       FOREIGN KEY (author_id) REFERENCES user (id)
+    );
+
+    CREATE TABLE page_view (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      viewed TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      endpoint TEXT NOT NULL,
+      path TEXT NOT NULL,
+      user_id INTEGER,
+      FOREIGN KEY (user_id) REFERENCES user (id)
     );
 
 Add the Python functions that will run these SQL commands to the

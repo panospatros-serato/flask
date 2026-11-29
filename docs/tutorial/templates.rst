@@ -54,6 +54,7 @@ specific sections.
       <ul>
         {% if g.user %}
           <li><span>{{ g.user['username'] }}</span>
+          <li><a href="{{ url_for('stats.index') }}">Stats</a>
           <li><a href="{{ url_for('auth.logout') }}">Log Out</a>
         {% else %}
           <li><a href="{{ url_for('auth.register') }}">Register</a>
@@ -72,10 +73,11 @@ specific sections.
     </section>
 
 :data:`.g` is automatically available in templates. Based on if
-``g.user`` is set (from ``load_logged_in_user``), either the username
-and a log out link are displayed, or links to register and log in
-are displayed. :func:`url_for` is also automatically available, and is
-used to generate URLs to views instead of writing them out manually.
+``g.user`` is set (from ``load_logged_in_user``), either the username,
+a stats link, and a log out link are displayed, or links to register
+and log in are displayed. :func:`url_for` is also automatically
+available, and is used to generate URLs to views instead of writing
+them out manually.
 
 After the page title, and before the content, the template loops over
 each message returned by :func:`get_flashed_messages`. You used
