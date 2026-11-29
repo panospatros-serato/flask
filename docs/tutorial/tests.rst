@@ -387,6 +387,9 @@ register. When logged in, there's a link to log out.
         assert b'by test on 2018-01-01' in response.data
         assert b'test\nbody' in response.data
         assert b'href="/1/update"' in response.data
+        edit_link = response.data.split(b'href="/1/update"', 1)[1].split(b'</a>', 1)[0]
+        assert b'class="icon"' in edit_link
+        assert b'Edit' in edit_link
 
 A user must be logged in to access the ``create``, ``update``, and
 ``delete`` views. The logged in user must be the author of the post to
