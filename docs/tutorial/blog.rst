@@ -108,6 +108,14 @@ available in the result.
             </div>
             {% if g.user['id'] == post['author_id'] %}
               <a class="action" href="{{ url_for('blog.update', id=post['id']) }}">Edit</a>
+              <form class="inline" action="{{ url_for('blog.delete', id=post['id']) }}" method="post">
+                <button class="danger" type="submit" onclick="return confirm('Are you sure?');">
+                  <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M5.5 1a.5.5 0 0 0-.5.5V2H2v1h1v10.5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5V3h1V2h-3v-.5a.5.5 0 0 0-.5-.5h-5zM6 2h4v0H6v0zM4 3h8v10.5a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5V3zm2 2v7h1V5H6zm3 0v7h1V5H9z"/>
+                  </svg>
+                  Delete
+                </button>
+              </form>
             {% endif %}
           </header>
           <p class="body">{{ post['body'] }}</p>
@@ -120,10 +128,11 @@ available in the result.
 
 When a user is logged in, the ``header`` block adds a link to the
 ``create`` view. When the user is the author of a post, they'll see an
-"Edit" link to the ``update`` view for that post. ``loop.last`` is a
-special variable available inside `Jinja for loops`_. It's used to
-display a line after each post except the last one, to visually separate
-them.
+"Edit" link to the ``update`` view and a "Delete" button (trash icon next
+to the label) that posts to the ``delete`` view for that post.
+``loop.last`` is a special variable available inside `Jinja for loops`_.
+It's used to display a line after each post except the last one, to
+visually separate them.
 
 .. _Jinja for loops: https://jinja.palletsprojects.com/templates/#for
 
@@ -291,15 +300,20 @@ tutorial it's clearer to keep them separate.
       </form>
       <hr>
       <form action="{{ url_for('blog.delete', id=post['id']) }}" method="post">
-        <input class="danger" type="submit" value="Delete" onclick="return confirm('Are you sure?');">
+        <button class="danger" type="submit" onclick="return confirm('Are you sure?');">
+          <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M5.5 1a.5.5 0 0 0-.5.5V2H2v1h1v10.5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5V3h1V2h-3v-.5a.5.5 0 0 0-.5-.5h-5zM6 2h4v0H6v0zM4 3h8v10.5a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5V3zm2 2v7h1V5H6zm3 0v7h1V5H9z"/>
+          </svg>
+          Delete
+        </button>
       </form>
     {% endblock %}
 
 This template has two forms. The first posts the edited data to the
 current page (``/<id>/update``). The other form contains only a button
 and specifies an ``action`` attribute that posts to the delete view
-instead. The button uses some JavaScript to show a confirmation dialog
-before submitting.
+instead. The button shows a trash icon next to the "Delete" label and
+uses some JavaScript to show a confirmation dialog before submitting.
 
 The pattern ``{{ request.form['title'] or post['title'] }}`` is used to
 choose what data appears in the form. When the form hasn't been
@@ -312,10 +326,10 @@ that's automatically available in templates.
 Delete
 ------
 
-The delete view doesn't have its own template, the delete button is part
-of ``update.html`` and posts to the ``/<id>/delete`` URL. Since there
-is no template, it will only handle the ``POST`` method and then redirect
-to the ``index`` view.
+The delete view doesn't have its own template. Delete buttons on
+``index.html`` and ``update.html`` post to the ``/<id>/delete`` URL.
+Since there is no template, it will only handle the ``POST`` method and
+then redirect to the ``index`` view.
 
 .. code-block:: python
     :caption: ``flaskr/blog.py``

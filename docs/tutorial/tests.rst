@@ -387,6 +387,8 @@ register. When logged in, there's a link to log out.
         assert b'by test on 2018-01-01' in response.data
         assert b'test\nbody' in response.data
         assert b'href="/1/update"' in response.data
+        assert b'action="/1/delete"' in response.data
+        assert b'Delete' in response.data
 
 A user must be logged in to access the ``create``, ``update``, and
 ``delete`` views. The logged in user must be the author of the post to
@@ -418,8 +420,9 @@ is returned. If a ``post`` with the given ``id`` doesn't exist,
         # current user can't modify other user's post
         assert client.post('/1/update').status_code == 403
         assert client.post('/1/delete').status_code == 403
-        # current user doesn't see edit link
+        # current user doesn't see edit or delete controls
         assert b'href="/1/update"' not in client.get('/').data
+        assert b'action="/1/delete"' not in client.get('/').data
 
 
     @pytest.mark.parametrize('path', (
