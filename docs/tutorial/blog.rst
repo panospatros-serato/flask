@@ -353,6 +353,95 @@ redirects to the ``index`` view.
         db.commit()
         return redirect(url_for('blog.index'))
 
+Page Views
+----------
+
+Flaskr records a page view for each successful HTML ``GET`` response,
+except for static files and the stats page itself. Create a stats
+blueprint that inserts a row after the request and shows aggregate
+counts to logged-in users.
+
+.. code-block:: python
+    :caption: ``flaskr/stats.py``
+
+    from flask import (
+        Blueprint, g, render_template, request
+    )
+
+    from flaskr.auth import login_required
+    from flaskr.db import get_db
+
+    bp = Blueprint('stats', __name__)
+
+    @bp.after_app_request
+    def record_page_view(response):
+        if (
+            request.method != 'GET'
+            or response.status_code != 200
+            or not response.mimetype
+            or not response.mimetype.startswith('text/html')
+            or request.endpoint is None
+            or request.endpoint == 'static'
+            or request.endpoint.startswith('static.')
+            or request.endpoint == 'stats.index'
+        ):
+            return response
+
+        user_id = None if g.user is None else g.user['id']
+        db = get_db()
+        db.execute(
+            'INSERT INTO page_view (endpoint, path, user_id) VALUES (?, ?, ?)',
+            (request.endpoint, request.path, user_id),
+        )
+        db.commit()
+        return response
+
+    @bp.route('/stats')
+    @login_required
+    def index():
+        db = get_db()
+        total = db.execute('SELECT COUNT(id) FROM page_view').fetchone()[0]
+        anonymous = db.execute(
+            'SELECT COUNT(id) FROM page_view WHERE user_id IS NULL'
+        ).fetchone()[0]
+        logged_in = db.execute(
+            'SELECT COUNT(id) FROM page_view WHERE user_id IS NOT NULL'
+        ).fetchone()[0]
+        by_endpoint = db.execute(
+            'SELECT endpoint, COUNT(id) AS views FROM page_view'
+            ' GROUP BY endpoint ORDER BY views DESC'
+        ).fetchall()
+        by_day = db.execute(
+            'SELECT date(viewed) AS day, COUNT(id) AS views FROM page_view'
+            ' GROUP BY day ORDER BY day DESC'
+        ).fetchall()
+        return render_template(
+            'stats/index.html',
+            total=total,
+            anonymous=anonymous,
+            logged_in=logged_in,
+            by_page=by_endpoint,
+            by_day=by_day,
+        )
+
+Register the blueprint in the factory next to the blog blueprint, add a
+``Stats`` link to ``base.html`` for logged-in users, and create
+``templates/stats/index.html`` to show the totals.
+
+Import and register the blueprint:
+
+.. code-block:: python
+    :caption: ``flaskr/__init__.py``
+
+    def create_app():
+        app = ...
+        # existing code omitted
+
+        from . import stats
+        app.register_blueprint(stats.bp)
+
+        return app
+
 Congratulations, you've now finished writing your application! Take some
 time to try out everything in the browser. However, there's still more
 to do before the project is complete.

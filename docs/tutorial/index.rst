@@ -19,8 +19,9 @@ Tutorial
 
 This tutorial will walk you through creating a basic blog application
 called Flaskr. Users will be able to register, log in, create posts,
-and edit or delete their own posts. You will be able to package and
-install the application on other computers.
+edit or delete their own posts, and view page-view statistics when
+logged in. You will be able to package and install the application on
+other computers.
 
 .. image:: flaskr_index.png
     :align: center

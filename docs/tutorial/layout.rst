@@ -62,16 +62,19 @@ By the end, your project layout will look like this:
     │   ├── schema.sql
     │   ├── auth.py
     │   ├── blog.py
+    │   ├── stats.py
     │   ├── templates/
     │   │   ├── base.html
     │   │   ├── auth/
     │   │   │   ├── login.html
     │   │   │   └── register.html
-    │   │   └── blog/
-    │   │       ├── _delete.html
-    │   │       ├── create.html
-    │   │       ├── index.html
-    │   │       └── update.html
+    │   │   ├── blog/
+    │   │   │   ├── _delete.html
+    │   │   │   ├── create.html
+    │   │   │   ├── index.html
+    │   │   │   └── update.html
+    │   │   └── stats/
+    │   │       └── index.html
     │   └── static/
     │       └── style.css
     ├── tests/
@@ -80,7 +83,8 @@ By the end, your project layout will look like this:
     │   ├── test_factory.py
     │   ├── test_db.py
     │   ├── test_auth.py
-    │   └── test_blog.py
+    │   ├── test_blog.py
+    │   └── test_stats.py
     ├── .venv/
     └── pyproject.toml
 
