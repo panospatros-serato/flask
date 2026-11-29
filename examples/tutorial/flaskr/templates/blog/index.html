@@ -17,6 +17,14 @@
         </div>
         {% if g.user['id'] == post['author_id'] %}
           <a class="action" href="{{ url_for('blog.update', id=post['id']) }}">Edit</a>
+          <form class="inline" action="{{ url_for('blog.delete', id=post['id']) }}" method="post">
+            <button class="danger" type="submit" onclick="return confirm('Are you sure?');">
+              <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M5.5 1a.5.5 0 0 0-.5.5V2H2v1h1v10.5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5V3h1V2h-3v-.5a.5.5 0 0 0-.5-.5h-5zM6 2h4v0H6v0zM4 3h8v10.5a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5V3zm2 2v7h1V5H6zm3 0v7h1V5H9z"/>
+              </svg>
+              Delete
+            </button>
+          </form>
         {% endif %}
       </header>
       <p class="body">{{ post['body'] }}</p>
