@@ -51,8 +51,12 @@ the following into the ``flaskr/static/style.css`` file:
     .content label { font-weight: bold; margin-bottom: 0.5em; }
     .content input, .content textarea { margin-bottom: 1em; }
     .content textarea { min-height: 12em; resize: vertical; }
-    input.danger { color: #cc2f2e; }
-    input[type=submit] { align-self: start; min-width: 10em; }
+    input.danger, button.danger { color: #cc2f2e; }
+    input[type=submit], button[type=submit] { align-self: start; min-width: 10em; }
+    button.danger { display: inline-flex; align-items: center; gap: 0.35em; cursor: pointer; font: inherit; background: none; border: none; padding: 0.5rem; }
+    button.danger .icon { width: 1em; height: 1em; flex-shrink: 0; }
+    .post > header form.inline { display: inline; margin: 0; }
+    .post > header form.inline button[type=submit] { min-width: 0; }
 
 You can find a less compact version of ``style.css`` in the
 :gh:`example code <examples/tutorial/flaskr/static/style.css>`.
