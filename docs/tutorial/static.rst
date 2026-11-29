@@ -41,6 +41,8 @@ the following into the ``flaskr/static/style.css`` file:
     .flash { margin: 1em 0; padding: 1em; background: #cae6f6; border: 1px solid #377ba8; }
     .post > header { display: flex; align-items: flex-end; font-size: 0.85em; }
     .post > header > div:first-of-type { flex: auto; }
+    .post > header .action { display: inline-flex; align-items: center; gap: 0.35em; cursor: pointer; }
+    .post > header .action .icon { width: 1em; height: 1em; flex-shrink: 0; }
     .post > header h1 { font-size: 1.5em; margin-bottom: 0; }
     .post .about { color: slategray; font-style: italic; }
     .post .body { white-space: pre-line; }
