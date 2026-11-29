@@ -68,6 +68,7 @@ By the end, your project layout will look like this:
     │   │   │   ├── login.html
     │   │   │   └── register.html
     │   │   └── blog/
+    │   │       ├── _delete.html
     │   │       ├── create.html
     │   │       ├── index.html
     │   │       └── update.html
