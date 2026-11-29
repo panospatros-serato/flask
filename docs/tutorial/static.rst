@@ -57,6 +57,14 @@ the following into the ``flaskr/static/style.css`` file:
     button.danger .icon { width: 1em; height: 1em; flex-shrink: 0; }
     .post > header form.inline { display: inline; margin: 0; }
     .post > header form.inline button[type=submit] { min-width: 0; }
+    .stats-summary { display: flex; gap: 2.5rem; margin: 1.5rem 0; }
+    .stats-value { font-size: 2rem; font-weight: bold; color: #377ba8; line-height: 1.1; }
+    .stats-label { color: slategray; font-size: 0.85em; margin-top: 0.25rem; }
+    .stats-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+    .stats-table td { padding: 0.6rem 0; border-bottom: 1px solid lightgray; vertical-align: top; }
+    .stats-table .stats-count { text-align: right; color: #377ba8; font-weight: bold; white-space: nowrap; padding-left: 1rem; }
+    .stats-bar { height: 0.25rem; margin-top: 0.35rem; background: #377ba8; max-width: 100%; }
+    .stats-empty { color: slategray; font-style: italic; }
 
 You can find a less compact version of ``style.css`` in the
 :gh:`example code <examples/tutorial/flaskr/static/style.css>`.

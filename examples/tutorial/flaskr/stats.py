@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from flask import Blueprint
 from flask import g
 from flask import render_template
@@ -35,12 +37,22 @@ def record_page_view(response):
         return response
 
     user_id = None if g.user is None else g.user["id"]
-    db = get_db()
-    db.execute(
-        "INSERT INTO page_view (endpoint, path, user_id) VALUES (?, ?, ?)",
-        (request.endpoint, request.path, user_id),
-    )
-    db.commit()
+    try:
+        db = get_db()
+        db.execute(
+            "INSERT INTO page_view (viewed, endpoint, path, user_id)"
+            " VALUES (?, ?, ?, ?)",
+            (
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                request.endpoint,
+                request.path,
+                user_id,
+            ),
+        )
+        db.commit()
+    except Exception:
+        # Recording must not turn a successful page into an error response.
+        pass
     return response
 
 
