@@ -124,11 +124,37 @@ nav ul li a, nav ul li span, header .action {
   resize: vertical;
 }
 
-input.danger {
+input.danger, button.danger {
   color: #cc2f2e;
 }
 
-input[type=submit] {
+input[type=submit], button[type=submit] {
   align-self: start;
   min-width: 10em;
+}
+
+button.danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  cursor: pointer;
+  font: inherit;
+  background: none;
+  border: none;
+  padding: 0.5rem;
+}
+
+button.danger .icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.post > header form.inline {
+  display: inline;
+  margin: 0;
+}
+
+.post > header form.inline button[type=submit] {
+  min-width: 0;
 }
